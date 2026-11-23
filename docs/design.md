@@ -3,6 +3,13 @@
 LeapBot-CE splits a video-world-model policy into a cloud stage and an edge stage with a single
 narrow interface between them.
 
+![Architecture](figures/architecture.png)
+
+*(a) Deployment: the cloud compresses one Wan prefill into planning tokens; the edge reconstructs
+K/V from them and mixes this with fresh view tokens and action tokens. (b) Paired-age training: the
+same episode's fresh and stale cloud payloads are both paired with the current observations and
+action target.*
+
 ```
 delayed observation ──► frozen Wan2.2 TI2V-5B video expert ──► KV codec ──► z  (0.34 MB, bf16)
       (cloud, age k)                                                          │
@@ -16,7 +23,7 @@ language ───────────────────────�
 ## Cloud stage
 
 The cloud runs the frozen 5B video expert once per replan on the **aged** observation and produces a
-per-layer video KV cache (30 layers). Shipping that cache costs ≈36 MB per replan, so a
+per-layer video KV cache (30 layers). Shipping that cache costs 36.1 MB per replan, so a
 `CloudPlanningCodec` reduces it before transmission:
 
 1. **Spatial pooling.** The value-cache stack is average-pooled on the video token grid to
@@ -27,8 +34,8 @@ per-layer video KV cache (30 layers). Shipping that cache costs ≈36 MB per rep
 `z` is broadcast back to all 30 layers with learned per-layer `scale_k` / `scale_v`. With
 `kv_codec.use_kv_decoder: false` (the released checkpoints) the same vector serves as key and value;
 with `true`, low-rank projections decouple addressing from content while the transmitted bytes stay
-`z`. Payload size is 56 × 3072 × 2 B = **344 KB** bf16 on LIBERO (369 KB on RoboTwin), roughly a
-100× reduction against the raw cache.
+`z`. Payload size is 56 × 3072 × 2 B = **344 KB** bf16 on LIBERO (369 KB on RoboTwin), a 105×
+reduction against the 36.1 MB raw cache.
 
 An optional `cloud_kv_adapter` (zero-initialised low-rank residual) can adapt the interface; it is
 disabled in the released checkpoints.
