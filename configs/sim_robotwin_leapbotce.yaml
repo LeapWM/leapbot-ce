@@ -41,8 +41,7 @@ EVALUATION:
 
   # Action inference
   action_horizon: 32
-  # 8 = the paper's main protocol (both our method and the baselines execute
-  # 8 actions per replan).  Set 24 for the native Fast-WAM cadence.
+  # Both our method and the baselines execute 8 actions per replan.
   replan_steps: 8
   num_inference_steps: ${eval_num_inference_steps}
   sigma_shift: null

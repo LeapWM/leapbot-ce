@@ -38,7 +38,7 @@ weight; RoboTwin uses one training seed (42) and one evaluation seed per episode
 | Benchmark | Action horizon | Replan interval |
 |---|---|---|
 | LIBERO | 32 | 10 environment steps (the standard LFG-style cadence) |
-| RoboTwin 2.0 | 32 | 8 actions (main protocol); 24 is the native Fast-WAM cadence |
+| RoboTwin 2.0 | 32 | 8 actions per replan |
 
 The cadence is part of the comparison: a baseline that executes a different number of actions per
 replan is reported separately and never folded into the same column.

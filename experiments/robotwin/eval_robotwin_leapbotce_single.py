@@ -27,7 +27,7 @@ Examples:
      EVALUATION.task_config=demo_clean \
      EVALUATION.instruction_type=seen \
      EVALUATION.eval_num_episodes=50 \
-     EVALUATION.replan_steps=24 \
+     EVALUATION.replan_steps=8 \
      gpu_id=0
 
 The cloud-stream frame delay is env-gated on the policy side

@@ -11,15 +11,12 @@ sees the current frame.
 50 tasks × 50 episodes = 2,500 episodes per window, one training seed (42), action horizon 32,
 8 actions executed per replan.
 
-| Replan interval | D=0 | D=10 | D=20 | D=40 | D=60 | D=80 | Retention D40/D0 |
-|---|---|---|---|---|---|---|---|
-| 8 (main protocol) | 87.72 | 86.08 | 85.28 | 82.32 | 79.80 | 75.12 | 93.8% |
-| 24 (Fast-WAM native cadence) | 86.96 | 85.84 | 85.16 | 80.88 | – | – | 93.0% |
+| D=0 | D=10 | D=20 | D=40 | D=60 | D=80 | Retention D40/D0 |
+|---|---|---|---|---|---|---|
+| 87.72 | 86.08 | 85.28 | 82.32 | 79.80 | 75.12 | 93.8% |
 
 Retention at `D=80` is 85.6%, four times the maximum training delay. Episode-level Wilson 95%
-intervals are at most ±2.0 pp per 2,500-episode window. The 24-step row is a reference for the
-cadence at which the underlying Fast-WAM policy was originally evaluated; it is not folded into the
-8-step column.
+intervals are at most ±2.0 pp per 2,500-episode window.
 
 ## LIBERO
 
