@@ -1,0 +1,62 @@
+# @package _global_
+defaults:
+  - override /data: libero_all_cloudedge
+  - override /model: leapbotce
+  - _self_
+
+# LIBERO recipe: LoRA and the KV codec are trained jointly from step 0.
+#
+# Injecting a LoRA into an already-converged checkpoint breaks the co-adapted
+# (video features x KV codec x action expert) state: on LIBERO-Spatial, D=20
+# dropped from 84.4 to 52.0 after two epochs and only recovered to 76.8 after
+# five, while D=0 stayed intact.  Training everything from a common cold start
+# avoids that shock.
+#
+# Optimization: 8 GPUs, batch size 16 per GPU, accumulation 1 (effective batch
+# 128), lr 2.8e-4 (sqrt-batch scaling), full cosine anneal, stale-loss lambda
+# 0.5 with warmup -1 (automatic total/2 = 16,272 steps, a half ramp).
+# 15 epochs = 32,544 steps; one checkpoint per epoch (2,170-step ladder) is
+# kept so intermediate points can be evaluated.
+#
+# The released checkpoint is step 32,544, the end of the cosine schedule.
+batch_size: 16
+num_workers: 8
+learning_rate: 2.8e-4
+lr_scheduler_type: cosine
+num_epochs: 15
+max_steps: 32544
+log_every: 10
+save_every: 2170
+eval_every: 0
+gradient_accumulation_steps: 1
+keep_last_checkpoints: 15
+weight_decay: 1.0e-2
+resume: null
+seed: 42
+model:
+  mot_checkpoint_mixed_attn: false
+  video_dit_config:
+    # Must stay false at construction (MoT __init__ guard); the edge train
+    # factory flips the video expert's runtime flag after LoRA injection.
+    use_gradient_checkpointing: false
+  video_lora:
+    enabled: true
+    rank: 16
+    alpha: 16.0
+    dropout: 0.0
+    targets: [q, k, v, o]
+  cloudedge:
+    stale_loss_warmup_steps: -1
+    kv_codec:
+      enabled: true
+      pool_grid: [7, 8]
+      use_kv_decoder: false
+  edge_vision:
+    mode: select
+    tokens_per_view: 5
+wandb:
+  project: leapbotce
+  name: libero_all_leapbotce_codec_lora_a6
+MULTIRUN:
+  evaluator_script: experiments/libero/eval_libero_cloudedge.py
+  task_suite_names: [libero_spatial, libero_object, libero_goal, libero_10]

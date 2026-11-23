@@ -1,0 +1,73 @@
+# @package _global_
+defaults:
+  - override /data: robotwin_cloudedge
+  - override /model: leapbotce
+  - _self_
+
+# RoboTwin 2.0 recipe: the same LoRA + codec schedule as LIBERO
+# (configs/task/libero_all_leapbotce_codec_lora.yaml), applied to the RoboTwin
+# data side.  The video LoRA (q/k/v/o, rank 16, alpha 16) trains alongside the
+# KV codec and the action expert from step 0, cold-start initialized from the
+# released RoboTwin uncond checkpoint (base/robotwin_uncond_3cam_384.pt, set
+# through model.mot_pretrained_path — the same mechanism LIBERO uses for
+# base/libero_uncond_2cam224.pt).
+#
+# RoboTwin-specific deltas vs LIBERO a6 (the only two):
+#   - edge_vision.num_views: 3 (head + both wrists), select mode 5 tokens
+#     per view -> 15 edge prefix tokens (LIBERO a6: 2 views / 10 tokens).
+#   - kv_codec.pool_grid: [6, 10] — the RoboTwin fused-frame token grid is
+#     12x10 (vs LIBERO 7x14; see the note in configs/model/leapbotce.yaml),
+#     so pooling to 6x10 = 60 planning tokens keeps the cloud->edge payload
+#     at the LIBERO a6 scale (~0.36 MB, ~100x compression).
+#
+# Training length: the official RoboTwin anchor is 5 epochs (~237.3k steps at
+# effective batch 128, ~118.7k at effective batch 256).  Every 5k steps a
+# checkpoint is kept (20 retained) so intermediate points can be probed.
+# The released checkpoint is step 158,206 (~3.3 epochs at effective batch 128).
+batch_size: 8
+num_workers: 8
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+num_epochs: 5
+max_steps: null
+log_every: 10
+save_every: 5000
+eval_every: 0
+gradient_accumulation_steps: 1
+keep_last_checkpoints: 20
+weight_decay: 1.0e-2
+resume: null
+seed: 42
+model:
+  # Source of the frozen 5B video expert: the official RoboTwin uncond
+  # release.  A LeapBot-CE checkpoint stores trainable parameters only
+  # (LoRA/codec/edge/action expert), so evaluation MUST rebuild the frozen
+  # expert from this path; omitting it silently falls back to vanilla Wan,
+  # which is not the model that was trained.
+  mot_pretrained_path: ./assets/base/robotwin_uncond_3cam_384.pt
+  mot_checkpoint_mixed_attn: false
+  video_dit_config:
+    # Must stay false at construction (MoT __init__ guard); the edge train
+    # factory flips the video expert's runtime flag after LoRA injection.
+    use_gradient_checkpointing: false
+  video_lora:
+    enabled: true
+    rank: 16
+    alpha: 16.0
+    dropout: 0.0
+    targets: [q, k, v, o]
+  cloudedge:
+    # Resolve to half of max_steps in LeapBotCE.set_training_step when -1.
+    stale_loss_warmup_steps: -1
+    kv_codec:
+      enabled: true
+      pool_grid: [6, 10] # RoboTwin fused-frame grid is 12x10 (base yaml note)
+      use_kv_decoder: false
+  edge_vision:
+    # RoboTwin has 3 cameras (high + left/right wrist); LIBERO uses 2.
+    num_views: 3
+    mode: select
+    tokens_per_view: 5
+wandb:
+  project: leapbotce
+  name: robotwin_all_leapbotce_codec_lora

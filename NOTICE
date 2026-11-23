@@ -1,0 +1,38 @@
+LeapBot-CE
+Copyright (c) 2026 The LeapBot-CE Authors
+Licensed under the MIT License (see LICENSE).
+
+This repository contains code derived from, and depends on, the following
+third-party projects. Their licenses apply to their respective portions.
+
+Wan2.2-TI2V-5B and the Wan2.1 VAE tokenizer
+    Alibaba Wan team. Apache License 2.0.
+    https://github.com/Wan-Video/Wan2.2
+
+Fast-WAM
+    The frozen video world model, its unconditional training weights, and the
+    ActionDiT backbone used to initialise LeapBot-CE.
+    Released by the Fast-WAM authors; see the upstream repository for terms.
+
+SigLIP
+    Google Research. Apache License 2.0.
+    The frozen image encoder (vit_base_patch16_siglip_224) is distributed with
+    the released checkpoints.
+
+Hugging Face LeRobot
+    Apache License 2.0.
+    Dataset format and reading utilities.
+    https://github.com/huggingface/lerobot
+
+RoboTwin 2.0
+    Simulation benchmark used for the RoboTwin evaluation.
+    https://github.com/RoboTwin-Platform/RoboTwin
+
+LIBERO
+    Simulation benchmark used for the LIBERO evaluation.
+    https://github.com/Lifelong-Robot-Learning/LIBERO
+
+The released checkpoints are derivative works of the frozen Fast-WAM video
+expert and therefore inherit the terms of that release. Model weights are
+provided for research use; users are responsible for complying with the
+licenses of all upstream components.

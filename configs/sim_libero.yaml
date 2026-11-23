@@ -1,0 +1,67 @@
+# @package _global_
+
+defaults:
+  - train
+  - override /task: libero_all_leapbotce_codec_lora
+  - _self_
+
+ckpt: null
+gpu_id: 0
+
+model:
+  # Evaluation needs the language encoder in-process (prompts are not in the
+  # training-side text-embedding cache).
+  load_text_encoder: true
+  # A LeapBot-CE checkpoint is a delta and does NOT serialize the frozen
+  # experts; they must be rebuilt from model.mot_pretrained_path (set in the
+  # task config).  Leaving this true would evaluate a random Wan backbone.
+  skip_dit_load_from_pretrain: false
+
+EVALUATION:
+  task_suite_name: libero_spatial
+  task_id: 0
+  num_trials: 50
+  output_dir: ./evaluate_results/libero/${hydra:runtime.choices.task}/${now:%Y%m%d_%H%M%S}
+
+  # Runtime behavior
+  env_num: 1
+  num_steps_wait: 30
+  # Optional short-run cap for smoke tests; null keeps the official suite limit.
+  max_episode_steps: null
+  replan_steps: 10
+  # Only the cloud planning observation is delayed by this many environment steps.
+  # 0 = synchronous.  The paper's windows are D in {0, 10, 20, 40}.
+  max_delay_steps: 0
+  # Info-matched control (eval-time ablation): when true, the edge side also
+  # consumes the aged observation (same age as the cloud one), reproducing the
+  # information condition of a monolithic delayed policy with our own weights.
+  edge_uses_delayed_obs: false
+  binarize_gripper: true
+  use_action_ensembler: false
+  visualize_future_video: false
+
+  # Action inference
+  action_horizon: null
+  num_inference_steps: ${eval_num_inference_steps}
+  sigma_shift: null
+  text_cfg_scale: 1.0
+  negative_prompt: ""
+  rand_device: cpu
+  tiled: false
+  compile_action_infer: true
+
+  # Optional external inputs
+  dataset_stats_path: null
+  device: cuda
+
+MULTIRUN:
+  create_only: false
+  task_file: null
+  num_gpus: 8
+
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: .
+  output_subdir: null

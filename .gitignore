@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Model weights and datasets (fetched from Hugging Face / prepared locally)
+/assets/
+/data/
+*.pt
+*.pth
+*.safetensors
+*.bin
+
+# Run artefacts
+/runs/
+/outputs/
+/wandb/
+/logs/
+/evaluate_results/
+deploy_cloudedge/results/
+deploy_cloudedge/logs/
+.hydra/
+libero_datasets/
+.libero/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
