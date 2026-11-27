@@ -54,7 +54,7 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/DaojiePENG/LeapBot-CE"
+Homepage = "https://github.com/LeapWM/leapbot-ce"
 "Hugging Face (RoboTwin)" = "https://huggingface.co/DaojiePENG/leapbot-ce-robotwin2"
 "Hugging Face (LIBERO)" = "https://huggingface.co/DaojiePENG/leapbot-ce-libero"
 
